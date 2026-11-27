@@ -70,11 +70,11 @@
             "payment_reference": "Monthly transfer",
             "amount": "-100.00",
             "suggested_category_id": null,
-            "category_name": "Uncategorised",
+            "category_name": "Uncategorized",
             "matched_keyword": null,
             "suggested_type": "savings",
             "is_internal_transfer": true,
-            "internal_transfer_reason": "Partner name matches account: Holiday Savings",
+            "internal_transfer_reason": "Partner name matches one of your accounts",
             "fingerprint": "placeholder-fingerprint-2"
         }
     ],
@@ -89,6 +89,14 @@
 
 - `source_row` is the line number in the CSV, where the header is row 1.
 - `amount` is a decimal string, signed exactly as it appears on the bank statement. Budgetelier is responsible for converting it for storage.
+
+### Keyword categorization
+
+- A keyword matches when the `payment_reference` contains it, ignoring case. If nothing in the reference matches, the SIS searches `partner_name` instead.
+- When several keywords match, the longest one wins. On a tie of equal length, the one listed first in `context.keywords` wins, so send keywords in a stable order (for example by id).
+- `matched_keyword` is the keyword exactly as the user saved it.
+- Blank keywords are ignored. A `null` reference or partner name is skipped.
+- No match, or a matching keyword whose `category_id` isn't in `context.categories`, gives `suggested_category_id: null`, `category_name: "Uncategorized"` and `matched_keyword: null`.
 
 ## Errors
 
