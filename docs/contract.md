@@ -34,8 +34,8 @@
 - `iban` is a string or `null`. If it is `null`, the SIS falls back to matching on `account_name`.
 - `account_type` is a string or `null`.
 - A transfer between two of the user's own accounts is always returned, flagged as internal with a reason.
-- Out of a `savings` account: suggested type is `savings`. The `amount` is positive, as it appears on the statement.
-- Any other internal transfer, including when `account_type` is `null`: no suggested type, and Budgetelier leaves it out of saving by default.
+- If the matched partner account's `account_type` is `savings`, the suggested type is `savings`. The SIS only knows the partner account, never which account the statement came from. The `amount` keeps its sign exactly as it appears on the statement.
+- Any other internal transfer, including when `account_type` is `null` or empty: no suggested type, and Budgetelier leaves it out of saving by default.
 - The API caller is responsible for the amount's storage, regardless of whether its positive or negative
 
 ## Response
@@ -97,6 +97,19 @@
 - `matched_keyword` is the keyword exactly as the user saved it.
 - Blank keywords are ignored. A `null` reference or partner name is skipped.
 - No match, or a matching keyword whose `category_id` isn't in `context.categories`, gives `suggested_category_id: null`, `category_name: "Uncategorized"` and `matched_keyword: null`.
+
+### Suggested type
+
+`suggested_type` is `"income"`, `"expenses"`, `"savings"` or `null`. The first rule that applies wins:
+
+| # | Row | `suggested_type` |
+|---|-----|------------------|
+| 1 | Internal transfer, and the matched partner account's `account_type` is `savings` | `"savings"` |
+| 2 | Any other internal transfer | `null` |
+| 3 | Not a transfer, and a keyword matched a category | that category's `type` |
+| 4 | Not a transfer, and no category matched | `null`. The user picks the type during review. |
+
+The transfer rules come before the category: a transfer's type never comes from its category.
 
 ## Errors
 

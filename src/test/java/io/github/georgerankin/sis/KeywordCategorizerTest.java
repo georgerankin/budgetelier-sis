@@ -45,6 +45,7 @@ class KeywordCategorizerTest {
         assertNull(result.categoryId());
         assertEquals("Uncategorized", result.categoryName());
         assertNull(result.matchedKeyword());
+        assertNull(result.categoryType());
     }
 
     @Test 
@@ -328,5 +329,35 @@ class KeywordCategorizerTest {
         assertNull(result.categoryId());
         assertEquals("Uncategorized", result.categoryName());
         assertNull(result.matchedKeyword());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"income", "expenses", "savings"})
+    void categorizeReturnsMatchedCategoryType(String categoryType) {
+        StatementRow row = new StatementRow(
+                2,
+                LocalDate.of(2026, 3, 1),
+                LocalDate.of(2026, 3, 1),
+                "Example Landlord",
+                "DE00000000000000000099",
+                "March Rent Landlord",
+                new BigDecimal("-800.00")
+        );
+
+        List<Keyword> keywords = List.of(
+            new Keyword("employer", 0),
+            new Keyword("Landlord", 4)
+        );
+
+        List<Category> categories = List.of(
+            new Category(0, "income", "salary"),
+            new Category(4, categoryType, "rent"),
+            new Category(20, "savings", "emergency")
+        );
+
+        CategorySuggestion result = keywordCategorizer.categorize(row, keywords, categories);
+
+
+        assertEquals(categoryType, result.categoryType());
     }
 }

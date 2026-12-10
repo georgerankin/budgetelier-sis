@@ -6,7 +6,7 @@ import java.util.HashMap;
 
 class KeywordCategorizer {
 
-    private static final CategorySuggestion UNCATEGORIZED = new CategorySuggestion(null, "Uncategorized", null);
+    private static final CategorySuggestion UNCATEGORIZED = new CategorySuggestion(null, "Uncategorized", null, null);
 
     CategorySuggestion categorize(StatementRow row, List<Keyword> keywords, List<Category> categories) {
 
@@ -31,13 +31,10 @@ class KeywordCategorizer {
             return UNCATEGORIZED;
         }
 
-        return new CategorySuggestion(category.id(), category.name(), bestKeyword.keyword());
+        return new CategorySuggestion(category.id(), category.name(), category.type(), bestKeyword.keyword());
 
     }
 
-    private String normalizeText(String text) {
-        return text.trim().toLowerCase();
-    }
 
     private Keyword findBestKeyword(String text, List<Keyword> keywords) {
         
@@ -45,7 +42,7 @@ class KeywordCategorizer {
             return null;
         }
 
-        String normalizedText = normalizeText(text);
+        String normalizedText = Helpers.normalizeText(text);
         Keyword bestKeyword = null;
 
 
@@ -54,7 +51,7 @@ class KeywordCategorizer {
                 continue;
             }
 
-            if (normalizedText.contains(normalizeText(keyword.keyword()))) {
+            if (normalizedText.contains(Helpers.normalizeText(keyword.keyword()))) {
                 if (bestKeyword == null || keyword.keyword().length() > bestKeyword.keyword().length()) {
                     bestKeyword = keyword;
                 }

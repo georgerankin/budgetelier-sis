@@ -19,7 +19,7 @@ class InternalTransferDetector {
         }
 
         for (BankAccount account : accounts) {
-            if (normalizeName(account.accountName()).equals(normalizeName(row.partnerName()))) {
+            if (Helpers.normalizeText(account.accountName()).equals(Helpers.normalizeText(row.partnerName()))) {
                 return new TransferCheck(true, MATCHING_NAME, account);
             }
         }
@@ -29,9 +29,5 @@ class InternalTransferDetector {
 
     private String normalizeIban(String iban) {
         return iban.replace(" ", "").toUpperCase();
-    }
-
-    private String normalizeName(String name) {
-        return name.trim().toLowerCase();
     }
 }
